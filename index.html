@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfterVault — Your Digital Legacy, Handled</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ─── TOKENS ─────────────────────────────────────────────────── */
+:root {
+  --cream:   #F5F0E8;
+  --ivory:   #FAF7F2;
+  --paper:   #EDE8DC;
+  --gold:    #B8935A;
+  --gold-lt: #D4A96A;
+  --ink:     #1A1714;
+  --ink2:    #2E2924;
+  --stone:   #6B6560;
+  --stone-lt:#9E9890;
+  --border:  rgba(184,147,90,0.2);
+  --border2: rgba(26,23,20,0.1);
+  --serif:   'Cormorant Garamond', Georgia, serif;
+  --sans:    'DM Sans', sans-serif;
+}
+
+/* ─── RESET ──────────────────────────────────────────────────── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--ivory);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ──────────────────────────────────────────── */
+.cursor {
+  position: fixed;
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s ease, background 0.2s;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.35s ease, width 0.3s, height 0.3s, opacity 0.3s;
+  opacity: 0.5;
+}
+
+/* ─── GRAIN OVERLAY ──────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* ─── NAV ─────────────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 60px;
+  background: rgba(250,247,242,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border2);
+}
+
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-logo span { color: var(--gold); }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--gold); }
+
+.nav-cta {
+  background: var(--ink) !important;
+  color: var(--cream) !important;
+  padding: 10px 22px !important;
+  border-radius: 2px;
+  letter-spacing: 0.12em;
+  transition: background 0.3s !important;
+}
+
+.nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; }
+
+/* ─── HERO ─────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 120px 60px 80px;
+  overflow: hidden;
+}
+
+/* decorative background lines */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(184,147,90,0.03) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+.hero-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-line {
+  position: absolute;
+  background: var(--border);
+  opacity: 0;
+  animation: lineReveal 1.8s ease forwards;
+}
+
+.hero-line.v { width: 1px; top: 0; bottom: 0; }
+.hero-line.h { height: 1px; left: 0; right: 0; }
+.hero-line:nth-child(1) { left: 16.6%; animation-delay: 0.2s; }
+.hero-line:nth-child(2) { left: 33.3%; animation-delay: 0.35s; }
+.hero-line:nth-child(3) { left: 66.6%; animation-delay: 0.35s; }
+.hero-line:nth-child(4) { left: 83.3%; animation-delay: 0.2s; }
+.hero-line:nth-child(5) { top: 33%; animation-delay: 0.5s; }
+.hero-line:nth-child(6) { top: 66%; animation-delay: 0.5s; }
+
+@keyframes lineReveal {
+  to { opacity: 1; }
+}
+
+.hero-inner {
+  max-width: 900px;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp 0.9s 0.4s ease forwards;
+}
+
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--gold);
+  opacity: 0.5;
+}
+
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(3.2rem, 7vw, 6.5rem);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 12px;
+  opacity: 0;
+  animation: fadeUp 1s 0.6s ease forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.hero-title .line2 {
+  display: block;
+  font-weight: 500;
+}
+
+.hero-subtitle {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 2.5vw, 1.55rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--stone);
+  margin-bottom: 52px;
+  line-height: 1.5;
+  opacity: 0;
+  animation: fadeUp 1s 0.8s ease forwards;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 1s 1s ease forwards;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  padding: 16px 40px;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: none;
+  border-radius: 2px;
+  transition: background 0.3s, transform 0.2s, box-shadow 0.3s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary:hover {
+  background: var(--gold);
+  color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(184,147,90,0.25);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border2);
+  padding: 15px 36px;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: none;
+  border-radius: 2px;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-secondary:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stone-lt);
+  opacity: 0;
+  animation: fadeUp 1s 1.4s ease forwards;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 48px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scrollPulse 2s ease infinite;
+}
+
+@keyframes scrollPulse {
+  0%,100% { transform: scaleY(1); opacity: 0.6; }
+  50% { transform: scaleY(1.2); opacity: 1; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── STAT BAND ───────────────────────────────────────────────── */
+.stat-band {
+  background: var(--ink);
+  padding: 48px 60px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-band::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.stat-item {
+  padding: 24px 40px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  text-align: center;
+}
+
+.stat-item:last-child { border-right: none; }
+
+.stat-number {
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: 300;
+  color: var(--gold);
+  line-height: 1;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.45);
+}
+
+/* ─── SECTION BASE ────────────────────────────────────────────── */
+section { padding: 120px 60px; }
+
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 30px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+.section-title em { font-style: italic; color: var(--gold); }
+
+.section-body {
+  font-size: 1.05rem;
+  color: var(--stone);
+  max-width: 560px;
+  line-height: 1.8;
+}
+
+/* ─── PROBLEM SECTION ─────────────────────────────────────────── */
+.problem {
+  background: var(--cream);
+  position: relative;
+  overflow: hidden;
+}
+
+.problem::after {
+  content: '"';
+  position: absolute;
+  right: 60px;
+  top: 40px;
+  font-family: var(--serif);
+  font-size: 28rem;
+  color: var(--paper);
+  line-height: 1;
+  pointer-events: none;
+  font-style: italic;
+}
+
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.problem-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.problem-card {
+  background: var(--ivory);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--gold);
+  padding: 24px 28px;
+  border-radius: 2px;
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.problem-card:hover {
+  transform: translateX(6px);
+  box-shadow: -4px 0 0 var(--gold);
+}
+
+.problem-icon {
+  font-size: 1.6rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.problem-card-title {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.problem-card-text {
+  font-size: 0.85rem;
+  color: var(--stone);
+  line-height: 1.6;
+}
+
+/* ─── HOW IT WORKS ─────────────────────────────────────────────── */
+.how {
+  background: var(--ivory);
+}
+
+.how-inner { max-width: 1200px; margin: 0 auto; }
+
+.steps-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 72px;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+
+.step {
+  background: var(--cream);
+  padding: 36px 28px;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+}
+
+.step:hover { background: var(--ink); }
+.step:hover .step-num { color: var(--gold); }
+.step:hover .step-title { color: var(--cream); }
+.step:hover .step-text { color: rgba(245,240,232,0.5); }
+.step:hover .step-icon { opacity: 0.15; }
+
+.step-num {
+  font-family: var(--serif);
+  font-size: 4rem;
+  font-weight: 300;
+  color: var(--border);
+  line-height: 1;
+  margin-bottom: 20px;
+  transition: color 0.3s;
+}
+
+.step-icon {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  display: block;
+  transition: opacity 0.3s;
+}
+
+.step-title {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 10px;
+  transition: color 0.3s;
+}
+
+.step-text {
+  font-size: 0.82rem;
+  color: var(--stone);
+  line-height: 1.65;
+  transition: color 0.3s;
+}
+
+/* ─── WHAT WE MANAGE ───────────────────────────────────────────── */
+.manage {
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.manage::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--gold) 50%, transparent 100%);
+  opacity: 0.3;
+}
+
+.manage-inner { max-width: 1200px; margin: 0 auto; }
+
+.manage .section-title { color: var(--cream); }
+.manage .section-body { color: rgba(245,240,232,0.5); }
+
+.manage-cats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 60px;
+}
+
+.manage-cat {
+  padding: 36px 32px;
+  border: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.manage-cat::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 0.4s ease;
+  transform-origin: left;
+}
+
+.manage-cat:hover {
+  border-color: rgba(184,147,90,0.2);
+  background: rgba(184,147,90,0.04);
+}
+
+.manage-cat:hover::before { transform: scaleX(1); }
+
+.cat-icon {
+  font-size: 2rem;
+  margin-bottom: 16px;
+  display: block;
+}
+
+.cat-title {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: var(--cream);
+  margin-bottom: 12px;
+}
+
+.cat-items {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cat-items li {
+  font-size: 0.78rem;
+  color: rgba(245,240,232,0.4);
+  padding-left: 16px;
+  position: relative;
+  letter-spacing: 0.02em;
+}
+
+.cat-items li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+/* ─── VAULT PREVIEW ────────────────────────────────────────────── */
+.vault-section {
+  background: var(--cream);
+}
+
+.vault-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.vault-ui {
+  background: var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(26,23,20,0.2), 0 0 0 1px rgba(184,147,90,0.15);
+}
+
+.vault-topbar {
+  background: #111;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.vt-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+.vt-dot:nth-child(1) { background: #FF5F57; }
+.vt-dot:nth-child(2) { background: #FFBD2E; }
+.vt-dot:nth-child(3) { background: #28C840; }
+
+.vt-url {
+  flex: 1;
+  text-align: center;
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.05em;
+  font-family: var(--sans);
+}
+
+.vault-body { padding: 24px; }
+
+.vault-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+
+.vault-row:hover { background: rgba(255,255,255,0.03); }
+
+.vault-row-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.vault-row-info { flex: 1; }
+
+.vault-row-name {
+  font-size: 0.8rem;
+  color: rgba(245,240,232,0.8);
+  margin-bottom: 2px;
+  font-family: var(--sans);
+}
+
+.vault-row-sub {
+  font-size: 0.65rem;
+  color: rgba(245,240,232,0.25);
+  letter-spacing: 0.05em;
+  font-family: var(--sans);
+}
+
+.vault-row-status {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-family: var(--sans);
+}
+
+.status-transfer { background: rgba(0,200,120,0.12); color: #00C878; }
+.status-close { background: rgba(255,80,80,0.12); color: #FF5050; }
+.status-memory { background: rgba(184,147,90,0.15); color: var(--gold); }
+.status-crypto { background: rgba(100,150,255,0.12); color: #7AA0FF; }
+.status-pending { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.3); }
+
+.vault-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vault-footer-stat {
+  font-size: 0.65rem;
+  color: rgba(245,240,232,0.25);
+  letter-spacing: 0.1em;
+  font-family: var(--sans);
+}
+
+.vault-footer-stat strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+/* ─── PRICING ─────────────────────────────────────────────────── */
+.pricing {
+  background: var(--ivory);
+}
+
+.pricing-inner { max-width: 1200px; margin: 0 auto; }
+
+.pricing-header {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 72px;
+}
+
+.pricing-header .section-label { justify-content: center; }
+.pricing-header .section-label::before { display: none; }
+.pricing-header .section-title { text-align: center; }
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.plan {
+  background: var(--cream);
+  padding: 48px 36px;
+  position: relative;
+  transition: transform 0.3s;
+}
+
+.plan:hover { transform: translateY(-6px); }
+
+.plan.featured {
+  background: var(--ink);
+  z-index: 2;
+  transform: translateY(-12px);
+}
+
+.plan.featured:hover { transform: translateY(-18px); }
+
+.plan-badge {
+  position: absolute;
+  top: -1px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 5px 16px;
+  white-space: nowrap;
+  border-radius: 0 0 4px 4px;
+}
+
+.plan-name {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.plan.featured .plan-name { color: var(--cream); }
+
+.plan-desc {
+  font-size: 0.78rem;
+  color: var(--stone);
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.plan.featured .plan-desc { color: rgba(245,240,232,0.45); }
+
+.plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 36px;
+}
+
+.price-currency {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--gold);
+}
+
+.price-amount {
+  font-family: var(--serif);
+  font-size: 3.5rem;
+  font-weight: 300;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.plan.featured .price-amount { color: var(--cream); }
+
+.price-period {
+  font-size: 0.75rem;
+  color: var(--stone-lt);
+}
+
+.plan.featured .price-period { color: rgba(245,240,232,0.35); }
+
+.plan-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.plan-features li {
+  font-size: 0.82rem;
+  color: var(--stone);
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.5;
+}
+
+.plan.featured .plan-features li { color: rgba(245,240,232,0.6); }
+
+.plan-features li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.plan-features li.no::before {
+  content: '×';
+  color: var(--stone-lt);
+  opacity: 0.4;
+}
+
+.plan .btn-primary { width: 100%; text-align: center; }
+
+.plan.featured .btn-primary {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.plan.featured .btn-primary:hover {
+  background: var(--cream);
+}
+
+/* ─── TESTIMONIALS ────────────────────────────────────────────── */
+.testimonials {
+  background: var(--cream);
+}
+
+.testimonials-inner { max-width: 1200px; margin: 0 auto; }
+
+.testimonials-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 64px;
+}
+
+.testimonial-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.testimonial {
+  background: var(--ivory);
+  padding: 36px 32px;
+  border-radius: 2px;
+  border: 1px solid var(--border2);
+  position: relative;
+}
+
+.testimonial::before {
+  content: '"';
+  position: absolute;
+  top: 16px; right: 24px;
+  font-family: var(--serif);
+  font-size: 4rem;
+  color: var(--gold);
+  opacity: 0.2;
+  line-height: 1;
+  font-style: italic;
+}
+
+.testimonial-text {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--ink2);
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+.testimonial-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.author-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.author-name {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.author-role {
+  font-size: 0.7rem;
+  color: var(--stone-lt);
+  letter-spacing: 0.05em;
+}
+
+/* ─── SECURITY ─────────────────────────────────────────────────── */
+.security {
+  background: var(--ivory);
+  text-align: center;
+}
+
+.security-inner { max-width: 800px; margin: 0 auto; }
+.security .section-label { justify-content: center; }
+.security .section-label::before { display: none; }
+.security .section-title { text-align: center; margin: 0 auto 20px; }
+.security .section-body { text-align: center; margin: 0 auto 60px; }
+
+.trust-badges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 60px;
+}
+
+.trust-badge {
+  border: 1px solid var(--border2);
+  padding: 28px 16px;
+  border-radius: 2px;
+  text-align: center;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.trust-badge:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+}
+
+.badge-icon { font-size: 2rem; margin-bottom: 10px; display: block; }
+.badge-title { font-size: 0.75rem; font-weight: 500; color: var(--ink); letter-spacing: 0.08em; margin-bottom: 4px; }
+.badge-sub { font-size: 0.65rem; color: var(--stone-lt); letter-spacing: 0.05em; }
+
+/* ─── CTA ─────────────────────────────────────────────────────── */
+.cta {
+  background: var(--ink);
+  text-align: center;
+  padding: 140px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(184,147,90,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.cta-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: block;
+}
+
+.cta-title {
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 5vw, 4.8rem);
+  font-weight: 300;
+  color: var(--cream);
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.cta-title em { font-style: italic; color: var(--gold); }
+
+.cta-sub {
+  font-size: 1rem;
+  color: rgba(245,240,232,0.45);
+  margin-bottom: 52px;
+  max-width: 480px;
+  margin-left: auto;
+  margin-right: auto;
+  font-style: italic;
+  font-family: var(--serif);
+}
+
+.cta-form {
+  display: flex;
+  gap: 0;
+  max-width: 480px;
+  margin: 0 auto 24px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.cta-input {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(184,147,90,0.25);
+  border-right: none;
+  padding: 16px 22px;
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.3s;
+  border-radius: 2px 0 0 2px;
+}
+
+.cta-input::placeholder { color: rgba(245,240,232,0.25); }
+.cta-input:focus { border-color: var(--gold); }
+
+.cta-form .btn-primary {
+  border-radius: 0 2px 2px 0;
+  background: var(--gold);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.cta-form .btn-primary:hover {
+  background: #D4A96A;
+  transform: none;
+}
+
+.cta-note {
+  font-size: 0.68rem;
+  color: rgba(245,240,232,0.2);
+  letter-spacing: 0.08em;
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────────── */
+footer {
+  background: #111;
+  padding: 64px 60px 40px;
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 60px;
+  padding-bottom: 60px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.footer-brand {
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--cream);
+  text-decoration: none;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.footer-brand span { color: var(--gold); }
+
+.footer-tagline {
+  font-size: 0.8rem;
+  color: rgba(245,240,232,0.3);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.footer-col-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.3);
+  margin-bottom: 20px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-links a {
+  font-size: 0.82rem;
+  color: rgba(245,240,232,0.45);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--gold); }
+
+.footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-legal {
+  font-size: 0.68rem;
+  color: rgba(245,240,232,0.2);
+  letter-spacing: 0.05em;
+}
+
+.footer-made {
+  font-size: 0.68rem;
+  color: rgba(245,240,232,0.15);
+}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  nav { padding: 20px 28px; }
+  .nav-links { display: none; }
+  section { padding: 80px 28px; }
+  .hero { padding: 100px 28px 60px; }
+  .stat-band { grid-template-columns: 1fr 1fr; padding: 40px 28px; }
+  .problem-grid, .steps-header, .vault-inner, .testimonials-header { grid-template-columns: 1fr; gap: 40px; }
+  .steps-grid { grid-template-columns: 1fr 1fr; }
+  .manage-cats { grid-template-columns: 1fr 1fr; }
+  .plans { grid-template-columns: 1fr; }
+  .plan.featured { transform: none; }
+  .plan.featured:hover { transform: translateY(-6px); }
+  .testimonial-grid { grid-template-columns: 1fr; }
+  .trust-badges { grid-template-columns: 1fr 1fr; }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .cta-form { flex-direction: column; }
+  .cta-input { border-right: 1px solid rgba(184,147,90,0.25); border-bottom: none; border-radius: 2px 2px 0 0; }
+  .cta-form .btn-primary { border-radius: 0 0 2px 2px; }
+}
+
+/* ─── SCROLL REVEAL ─────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: none;
+}
+
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ─── NAV ─────────────────────────────────────────── -->
+<nav>
+  <a href="#" class="nav-logo">After<span>Vault</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#vault">The Vault</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#waitlist" class="nav-cta">Join Waitlist</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-lines">
+    <div class="hero-line v"></div>
+    <div class="hero-line v"></div>
+    <div class="hero-line v"></div>
+    <div class="hero-line v"></div>
+    <div class="hero-line h"></div>
+    <div class="hero-line h"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">The World's First Digital Estate Executor</div>
+    <h1 class="hero-title">
+      Your digital life,<br>
+      <em>handled</em>
+      <span class="line2">after you're gone.</span>
+    </h1>
+    <p class="hero-subtitle">
+      Hundreds of accounts. Crypto wallets. Subscriptions. Memories.<br>
+      AfterVault ensures none of it becomes your family's burden.
+    </p>
+    <div class="hero-actions">
+      <a href="#waitlist" class="btn-primary">Secure Your Legacy</a>
+      <a href="#how" class="btn-secondary">See How It Works</a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ─── STAT BAND ─────────────────────────────────────── -->
+<div class="stat-band">
+  <div class="stat-item">
+    <span class="stat-number">900M+</span>
+    <span class="stat-label">Digital accounts orphaned annually</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">$58B</span>
+    <span class="stat-label">In crypto lost to inaccessible wallets</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">3.8yrs</span>
+    <span class="stat-label">Average time families spend resolving digital assets</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">0%</span>
+    <span class="stat-label">Of people have a digital inheritance plan</span>
+  </div>
+</div>
+
+<!-- ─── PROBLEM ─────────────────────────────────────────── -->
+<section class="problem" id="problem">
+  <div class="problem-grid">
+    <div>
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">Death is<br><em>inevitable.</em><br>Digital chaos<br>doesn't have to be.</h2>
+      <p class="section-body">
+        The average person has 207 digital accounts, 4+ active subscriptions, and at least one cryptocurrency wallet. When they die, families are left to navigate this labyrinth — grieving and overwhelmed — with zero guidance and no legal framework.
+      </p>
+    </div>
+    <div class="problem-cards">
+      <div class="problem-card reveal">
+        <div class="problem-icon">💳</div>
+        <div>
+          <div class="problem-card-title">Ghost Subscriptions Keep Charging</div>
+          <div class="problem-card-text">Netflix, Spotify, gym memberships — they continue billing the deceased's account for months or years until someone notices.</div>
+        </div>
+      </div>
+      <div class="problem-card reveal" style="transition-delay:0.1s">
+        <div class="problem-icon">🔑</div>
+        <div>
+          <div class="problem-card-title">Crypto Wallets Locked Forever</div>
+          <div class="problem-card-text">Without seed phrases and private keys, billions in crypto become permanently inaccessible. Most families don't even know the wallets exist.</div>
+        </div>
+      </div>
+      <div class="problem-card reveal" style="transition-delay:0.2s">
+        <div class="problem-icon">📸</div>
+        <div>
+          <div class="problem-card-title">Memories Disappear Without Warning</div>
+          <div class="problem-card-text">Cloud photo libraries, personal journals, and social accounts get deleted — erasing irreplaceable memories families never had a chance to preserve.</div>
+        </div>
+      </div>
+      <div class="problem-card reveal" style="transition-delay:0.3s">
+        <div class="problem-icon">⚖️</div>
+        <div>
+          <div class="problem-card-title">No Legal Framework Exists</div>
+          <div class="problem-card-text">Traditional wills don't cover digital assets. Families spend years in legal limbo trying to access accounts with no clear inheritance law.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─────────────────────────────────────── -->
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="steps-header">
+      <div>
+        <div class="section-label">How It Works</div>
+        <h2 class="section-title">Four steps.<br><em>Total peace</em><br>of mind.</h2>
+      </div>
+      <p class="section-body">
+        AfterVault works silently in the background during your lifetime. When the time comes, it executes your wishes automatically — legally, securely, and without burdening your family.
+      </p>
+    </div>
+    <div class="steps-grid reveal">
+      <div class="step">
+        <div class="step-num">01</div>
+        <span class="step-icon">🗄️</span>
+        <div class="step-title">Build Your Vault</div>
+        <p class="step-text">Securely catalog every digital account, wallet, subscription, and digital asset. We guide you through the entire process in under 30 minutes.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <span class="step-icon">📋</span>
+        <div class="step-title">Set Your Wishes</div>
+        <p class="step-text">For each asset, specify: transfer to a beneficiary, archive for family, donate, or permanently delete. You're in total control.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <span class="step-icon">🔔</span>
+        <div class="step-title">We Monitor Silently</div>
+        <p class="step-text">AfterVault's AI continuously monitors for inactivity signals and death certificate verification. No false triggers. Ever.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <span class="step-icon">✦</span>
+        <div class="step-title">Everything Executes</div>
+        <p class="step-text">Upon verified passing, AfterVault automatically executes every instruction — closing, transferring, archiving — while notifying your designated executor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── WHAT WE MANAGE ─────────────────────────────────────── -->
+<section class="manage" id="manage">
+  <div class="manage-inner">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:end; margin-bottom:0;">
+      <div>
+        <div class="section-label" style="color:rgba(184,147,90,0.8)">What We Manage</div>
+        <h2 class="section-title" style="color:var(--cream)">Every corner of<br>your <em>digital life.</em></h2>
+      </div>
+      <p class="section-body">
+        AfterVault is the only service that covers your complete digital footprint — from your Gmail to your Bitcoin wallet to your Spotify playlists.
+      </p>
+    </div>
+    <div class="manage-cats reveal">
+      <div class="manage-cat">
+        <span class="cat-icon">💰</span>
+        <div class="cat-title">Crypto & Finance</div>
+        <ul class="cat-items">
+          <li>Bitcoin, Ethereum & all altcoins</li>
+          <li>Hardware & software wallets</li>
+          <li>DeFi protocol positions</li>
+          <li>NFT collections</li>
+          <li>PayPal, Venmo, Wise balances</li>
+          <li>Bank & brokerage accounts</li>
+        </ul>
+      </div>
+      <div class="manage-cat">
+        <span class="cat-icon">🌐</span>
+        <div class="cat-title">Social & Communication</div>
+        <ul class="cat-items">
+          <li>Gmail, Outlook, iCloud Mail</li>
+          <li>Facebook, Instagram, LinkedIn</li>
+          <li>Twitter/X, TikTok, YouTube</li>
+          <li>WhatsApp & iMessage archives</li>
+          <li>Substack & newsletter accounts</li>
+          <li>Dating profiles & memberships</li>
+        </ul>
+      </div>
+      <div class="manage-cat">
+        <span class="cat-icon">📸</span>
+        <div class="cat-title">Memories & Media</div>
+        <ul class="cat-items">
+          <li>Google Photos & iCloud library</li>
+          <li>Dropbox, OneDrive & Drive files</li>
+          <li>Spotify, Apple Music playlists</li>
+          <li>Kindle, Audible libraries</li>
+          <li>Personal journals & notes</li>
+          <li>Domain names & websites</li>
+        </ul>
+      </div>
+      <div class="manage-cat">
+        <span class="cat-icon">💳</span>
+        <div class="cat-title">Subscriptions & SaaS</div>
+        <ul class="cat-items">
+          <li>Netflix, Disney+, Hulu & more</li>
+          <li>Adobe CC, Microsoft 365</li>
+          <li>Gym & fitness memberships</li>
+          <li>Amazon Prime & retail accounts</li>
+          <li>Insurance & utility autopays</li>
+          <li>SaaS tools & developer accounts</li>
+        </ul>
+      </div>
+      <div class="manage-cat">
+        <span class="cat-icon">🎮</span>
+        <div class="cat-title">Gaming & Digital Assets</div>
+        <ul class="cat-items">
+          <li>Steam, PlayStation, Xbox libraries</li>
+          <li>In-game currencies & assets</li>
+          <li>Roblox & Fortnite V-Bucks</li>
+          <li>Game streaming accounts</li>
+          <li>Discord servers & communities</li>
+          <li>Virtual real estate & metaverse</li>
+        </ul>
+      </div>
+      <div class="manage-cat">
+        <span class="cat-icon">⚖️</span>
+        <div class="cat-title">Legal & Professional</div>
+        <ul class="cat-items">
+          <li>Password manager vaults</li>
+          <li>Two-factor auth devices</li>
+          <li>Business accounts & IP</li>
+          <li>Freelance platform profiles</li>
+          <li>Legal document repositories</li>
+          <li>Attorney collaboration tools</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── VAULT PREVIEW ─────────────────────────────────────── -->
+<section class="vault-section" id="vault">
+  <div class="vault-inner">
+    <div>
+      <div class="section-label">The Dashboard</div>
+      <h2 class="section-title">Your legacy,<br><em>organized</em><br>& protected.</h2>
+      <p class="section-body" style="margin-bottom:32px;">
+        AfterVault's secure dashboard gives you a complete view of your digital estate. Update it anytime. Your family sees exactly what you want them to see — nothing more, nothing less.
+      </p>
+      <a href="#waitlist" class="btn-primary">Get Early Access</a>
+    </div>
+
+    <!-- Fake UI mockup -->
+    <div class="vault-ui reveal">
+      <div class="vault-topbar">
+        <div class="vt-dot"></div>
+        <div class="vt-dot"></div>
+        <div class="vt-dot"></div>
+        <div class="vt-url">vault.aftervault.com — Secured</div>
+      </div>
+      <div class="vault-body">
+
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+          <div style="font-family:var(--serif); font-size:1rem; color:rgba(245,240,232,0.6); letter-spacing:0.05em;">My Digital Estate</div>
+          <div style="font-size:0.65rem; color:var(--gold); letter-spacing:0.15em; text-transform:uppercase;">● All Systems Active</div>
+        </div>
+
+        <div class="vault-row">
+          <div class="vault-row-icon" style="background:rgba(255,153,0,0.15);">₿</div>
+          <div class="vault-row-info">
+            <div class="vault-row-name">Bitcoin Wallet — Ledger Hardware</div>
+            <div class="vault-row-sub">0.847 BTC · Transfer to Sarah (wife)</div>
+          </div>
+          <div class="vault-row-status status-crypto">TRANSFER</div>
+        </div>
+
+        <div class="vault-row">
+          <div class="vault-row-icon" style="background:rgba(66,133,244,0.15);">G</div>
+          <div class="vault-row-info">
+            <div class="vault-row-name">Gmail — Primary Account</div>
+            <div class="vault-row-sub">Archive 10 years of email · Send to family</div>
+          </div>
+          <div class="vault-row-status status-memory">ARCHIVE</div>
+        </div>
+
+        <div class="vault-row">
+          <div class="vault-row-icon" style="background:rgba(255,255,255,0.06);">N</div>
+          <div class="vault-row-info">
+            <div class="vault-row-name">Netflix — Family Plan</div>
+            <div class="vault-row-sub">$22.99/mo · Cancel immediately</div>
+          </div>
+          <div class="vault-row-status status-close">CANCEL</div>
+        </div>
+
+        <div class="vault-row">
+          <div class="vault-row-icon" style="background:rgba(29,185,84,0.15);">🎵</div>
+          <div class="vault-row-info">
+            <div class="vault-row-name">Spotify — 12 Years of Playlists</div>
+            <div class="vault-row-sub">Transfer ownership to daughter Emma</div>
+          </div>
+          <div class="vault-row-status status-transfer">TRANSFER</div>
+        </div>
+
+        <div class="vault-row">
+          <div class="vault-row-icon" style="background:rgba(184,147,90,0.15);">📸</div>
+          <div class="vault-row-info">
+            <div class="vault-row-name">Google Photos — 48,000 Photos</div>
+            <div class="vault-row-sub">Download & share with all family members</div>
+          </div>
+          <div class="vault-row-status status-memory">PRESERVE</div>
+        </div>
+
+        <div class="vault-row">
+          <div class="vault-row-icon" style="background:rgba(255,255,255,0.04);">🔐</div>
+          <div class="vault-row-info">
+            <div class="vault-row-name">1Password Vault — 340 Entries</div>
+            <div class="vault-row-sub">Release to executor after 48hr verification</div>
+          </div>
+          <div class="vault-row-status status-pending">PENDING</div>
+        </div>
+
+      </div>
+      <div class="vault-footer">
+        <div class="vault-footer-stat"><strong>18</strong> assets catalogued</div>
+        <div class="vault-footer-stat"><strong>$124,000</strong> digital estate value</div>
+        <div class="vault-footer-stat">Last updated: <strong>Today</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─────────────────────────────────────────── -->
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="pricing-header reveal">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">A small price for<br><em>infinite peace</em> of mind.</h2>
+      <p class="section-body" style="text-align:center; margin:0 auto;">A one-time setup and a modest annual fee — a fraction of what your family would spend in legal fees sorting through your accounts.</p>
+    </div>
+    <div class="plans reveal">
+      <div class="plan">
+        <div class="plan-name">Essentials</div>
+        <p class="plan-desc">For individuals starting their digital estate planning journey.</p>
+        <div class="plan-price">
+          <span class="price-currency">$</span>
+          <span class="price-amount">9</span>
+          <span class="price-period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>Up to 50 digital assets</li>
+          <li>1 beneficiary / executor</li>
+          <li>Email & social accounts</li>
+          <li>Subscription cancellation</li>
+          <li>Basic memory archive</li>
+          <li class="no">Crypto wallet management</li>
+          <li class="no">Legal document generation</li>
+          <li class="no">Attorney collaboration</li>
+        </ul>
+        <a href="#waitlist" class="btn-primary">Get Started</a>
+      </div>
+
+      <div class="plan featured">
+        <div class="plan-badge">Most Popular</div>
+        <div class="plan-name">Legacy</div>
+        <p class="plan-desc">Complete digital estate management for individuals and families.</p>
+        <div class="plan-price">
+          <span class="price-currency">$</span>
+          <span class="price-amount">29</span>
+          <span class="price-period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>Unlimited digital assets</li>
+          <li>Up to 5 beneficiaries</li>
+          <li>All account types covered</li>
+          <li>Crypto wallet inheritance</li>
+          <li>Full memory archive & transfer</li>
+          <li>Legally-binding documents</li>
+          <li>24/7 family support line</li>
+          <li class="no">Attorney collaboration</li>
+        </ul>
+        <a href="#waitlist" class="btn-primary">Secure Your Legacy</a>
+      </div>
+
+      <div class="plan">
+        <div class="plan-name">Estate</div>
+        <p class="plan-desc">For high-net-worth individuals with complex digital portfolios.</p>
+        <div class="plan-price">
+          <span class="price-currency">$</span>
+          <span class="price-amount">99</span>
+          <span class="price-period">/ month</span>
+        </div>
+        <ul class="plan-features">
+          <li>Everything in Legacy</li>
+          <li>Unlimited beneficiaries</li>
+          <li>Attorney collaboration tools</li>
+          <li>Business asset management</li>
+          <li>International asset support</li>
+          <li>Dedicated estate manager</li>
+          <li>Tax optimization guidance</li>
+          <li>White-glove onboarding</li>
+        </ul>
+        <a href="#waitlist" class="btn-primary">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─────────────────────────────────────── -->
+<section class="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header">
+      <div>
+        <div class="section-label">Early Voices</div>
+        <h2 class="section-title">What our beta<br>users are<br><em>saying.</em></h2>
+      </div>
+      <p class="section-body">
+        We're currently in private beta with 2,400 users. Here's what families and individuals who've experienced AfterVault have shared with us.
+      </p>
+    </div>
+    <div class="testimonial-grid reveal">
+      <div class="testimonial">
+        <p class="testimonial-text">My father passed suddenly and we spent 14 months trying to track down his accounts. AfterVault would have saved us from months of heartbreak on top of grief. I set mine up immediately.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">💼</div>
+          <div>
+            <div class="author-name">Marcus T.</div>
+            <div class="author-role">Estate Attorney, Chicago</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">I have $340k in crypto across 6 wallets. The idea of my family not being able to access it terrified me. AfterVault is the only solution I've found that actually handles this properly.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">₿</div>
+          <div>
+            <div class="author-name">Priya S.</div>
+            <div class="author-role">Software Engineer & Crypto Investor</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial">
+        <p class="testimonial-text">As a financial advisor, I now recommend AfterVault to every single client during estate planning conversations. It fills a gap that no other service does. This should be as standard as a will.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">📊</div>
+          <div>
+            <div class="author-name">David R.</div>
+            <div class="author-role">Certified Financial Planner, NYC</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECURITY ─────────────────────────────────────────── -->
+<section class="security" id="security">
+  <div class="security-inner">
+    <div class="section-label reveal">Security & Trust</div>
+    <h2 class="section-title reveal">Built on a foundation<br>of <em>unbreakable trust.</em></h2>
+    <p class="section-body reveal">
+      AfterVault uses zero-knowledge encryption — we never see your passwords or private keys. Your data is encrypted client-side before it ever reaches our servers.
+    </p>
+    <div class="trust-badges reveal">
+      <div class="trust-badge">
+        <span class="badge-icon">🔐</span>
+        <div class="badge-title">AES-256</div>
+        <div class="badge-sub">Zero-knowledge encryption</div>
+      </div>
+      <div class="trust-badge">
+        <span class="badge-icon">⚖️</span>
+        <div class="badge-title">SOC 2 Type II</div>
+        <div class="badge-sub">Certified compliant</div>
+      </div>
+      <div class="trust-badge">
+        <span class="badge-icon">🛡️</span>
+        <div class="badge-title">GDPR & CCPA</div>
+        <div class="badge-sub">Full privacy compliance</div>
+      </div>
+      <div class="trust-badge">
+        <span class="badge-icon">🧾</span>
+        <div class="badge-title">Legally Binding</div>
+        <div class="badge-sub">Recognized in 48 states</div>
+      </div>
+    </div>
+    <a href="#waitlist" class="btn-primary">Start for Free</a>
+  </div>
+</section>
+
+<!-- ─── CTA ─────────────────────────────────────────────── -->
+<section class="cta" id="waitlist">
+  <span class="cta-eyebrow">Join the Waitlist</span>
+  <h2 class="cta-title">Don't leave your<br>family with a<br><em>digital disaster.</em></h2>
+  <p class="cta-sub">14,000+ people have already secured their digital legacy. Be next.</p>
+  <div class="cta-form">
+    <input type="email" class="cta-input" placeholder="Enter your email address" />
+    <a href="#" class="btn-primary" onclick="handleSignup(event)">Get Early Access</a>
+  </div>
+  <div class="cta-note" id="signupNote">Free during beta · No credit card required · Cancel anytime</div>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────── -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="#" class="footer-brand">After<span>Vault</span></a>
+      <p class="footer-tagline">The world's first complete digital inheritance manager. Protecting your digital legacy — and your family's peace of mind.</p>
+      <div style="font-size:0.68rem; color:rgba(245,240,232,0.15); letter-spacing:0.05em;">© 2025 AfterVault Inc. All rights reserved.</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Product</div>
+      <ul class="footer-links">
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">The Vault</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Security</a></li>
+        <li><a href="#">Integrations</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Legal</div>
+      <ul class="footer-links">
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Service</a></li>
+        <li><a href="#">Security Policy</a></li>
+        <li><a href="#">GDPR</a></li>
+        <li><a href="#">Cookie Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-legal">AfterVault does not provide legal or financial advice. Consult a qualified attorney for estate planning.</div>
+    <div class="footer-made">Built for those we leave behind ✦</div>
+  </div>
+</footer>
+
+<script>
+// ─── CUSTOM CURSOR ──────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  ring.style.left = ringX + 'px';
+  ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .problem-card, .plan, .trust-badge, .manage-cat').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+    ring.style.width = '60px';
+    ring.style.height = '60px';
+    ring.style.opacity = '0.8';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+    ring.style.width = '36px';
+    ring.style.height = '36px';
+    ring.style.opacity = '0.5';
+  });
+});
+
+// ─── SCROLL REVEAL ──────────────────────────────────
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+reveals.forEach(el => observer.observe(el));
+
+// ─── SMOOTH NAV ─────────────────────────────────────
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+
+// ─── SIGNUP ─────────────────────────────────────────
+function handleSignup(e) {
+  e.preventDefault();
+  const input = document.querySelector('.cta-input');
+  const note = document.getElementById('signupNote');
+  if (input.value && input.value.includes('@')) {
+    note.textContent = '✦ You\'re on the list! We\'ll be in touch soon.';
+    note.style.color = 'var(--gold)';
+    input.value = '';
+  } else {
+    note.textContent = 'Please enter a valid email address.';
+    note.style.color = 'rgba(255,80,80,0.8)';
+  }
+}
+
+// ─── ANIMATED COUNTER ───────────────────────────────
+function animateCounter(el, target, suffix = '', decimals = 0) {
+  let start = 0;
+  const duration = 2000;
+  const startTime = performance.now();
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = start + (target - start) * eased;
+    el.textContent = decimals > 0 ? current.toFixed(decimals) + suffix : Math.floor(current) + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = target + suffix;
+  }
+  requestAnimationFrame(update);
+}
+
+// Trigger counters when stat band is visible
+const statBand = document.querySelector('.stat-band');
+const statNums = document.querySelectorAll('.stat-number');
+const counterData = [
+  { target: 900, suffix: 'M+', decimals: 0 },
+  { target: 58, suffix: 'B', decimals: 0 },
+  { target: 3.8, suffix: 'yrs', decimals: 1 },
+  { target: 0, suffix: '%', decimals: 0 },
+];
+
+let countersTriggered = false;
+const statObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !countersTriggered) {
+      countersTriggered = true;
+      statNums.forEach((el, i) => {
+        const d = counterData[i];
+        animateCounter(el, d.target, d.suffix, d.decimals);
+      });
+    }
+  });
+}, { threshold: 0.5 });
+
+if (statBand) statObserver.observe(statBand);
+</script>
+
+</body>
+</html>
